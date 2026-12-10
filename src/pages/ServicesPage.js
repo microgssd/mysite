@@ -42,6 +42,19 @@ export default function ServicesPage({ go }) {
           ))}
 
           <Reveal>
+            <div onClick={() => go('waas')} style={{ cursor:'pointer', marginBottom:40, padding:'clamp(18px,3vw,28px)', borderRadius:12,
+              border:'1px solid rgba(255,215,0,0.35)', background:'linear-gradient(135deg,rgba(255,215,0,0.06),rgba(0,201,255,0.05))',
+              display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:16 }}>
+              <div>
+                <div style={{ fontFamily:'Orbitron,monospace', fontSize:10, letterSpacing:3, color:'#FFD700', marginBottom:6 }}>{'// NEW'}</div>
+                <h3 style={{ fontFamily:'Orbitron,monospace', fontSize:'clamp(15px,2vw,19px)', color:'#e0f0ff', marginBottom:4 }}>Website-as-a-Service (WaaS)</h3>
+                <p style={{ color:'rgba(255,255,255,0.5)', fontSize:13 }}>Hosting, maintenance and social media growth from $39.99/mo.</p>
+              </div>
+              <span style={{ fontFamily:'Orbitron,monospace', fontSize:11, letterSpacing:1.5, color:'#FFD700' }}>VIEW PLANS ▸</span>
+            </div>
+          </Reveal>
+
+          <Reveal>
             <div style={{ background:'rgba(0,201,255,0.04)', border:'1px solid rgba(0,201,255,0.15)', borderRadius:12, padding:'clamp(24px,4vw,40px)', marginTop:16, position:'relative', overflow:'hidden' }}>
               <div style={{ position:'absolute', top:0, left:0, right:0, height:1, background:'linear-gradient(90deg,transparent,rgba(0,201,255,0.5),transparent)' }}/>
               <h2 style={{ fontFamily:'Orbitron,monospace', fontSize:'clamp(16px,2vw,20px)', fontWeight:800, color:'#e0f0ff', marginBottom:8, textAlign:'center', letterSpacing:1 }}>Mission Protocol</h2>
