@@ -8,6 +8,7 @@ import ServicesPage from './pages/ServicesPage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
 import PortfolioPage from './pages/PortfolioPage';
 import PricingPage from './pages/PricingPage';
+import WaaSPage from './pages/WaaSPage';
 import BlogPage from './pages/BlogPage';
 import BlogDetailPage from './pages/BlogDetailPage';
 import AboutPage from './pages/AboutPage';
@@ -66,6 +67,7 @@ export default function App() {
     switch (page) {
       case 'services':  return <ServicesPage go={go} />;
       case 'portfolio': return <PortfolioPage go={go} />;
+      case 'waas':      return <WaaSPage go={go} />;
       case 'pricing':   return <PricingPage go={go} />;
       case 'blog':      return <BlogPage go={go} />;
       case 'about':     return <AboutPage go={go} />;
