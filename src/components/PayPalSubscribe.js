@@ -34,8 +34,8 @@ export default function PayPalSubscribe({ plan, onSuccess }) {
       .then((paypal) => {
         if (!alive) return undefined;
         buttons = paypal.Buttons({
-          style: { shape: 'pill', color: 'blue', layout: 'horizontal', label: 'subscribe', height: 45 },
-          // custom_id records which plan was picked: both Basic plans share one PayPal plan ID
+          style: { shape: 'pill', color: plan.paypalColor || 'gold', layout: 'vertical', label: 'subscribe', height: 45 },
+          // custom_id records which plan was picked on the site
           createSubscription: (data, actions) => {
             setMessage('');
             return actions.subscription.create({ plan_id: plan.paypalPlanId, custom_id: plan.id });
@@ -56,7 +56,8 @@ export default function PayPalSubscribe({ plan, onSuccess }) {
   const note = { fontFamily: 'Rajdhani,sans-serif', fontSize: 14, color: 'rgba(255,255,255,0.65)', textAlign: 'center', margin: '8px 0 0' };
   return (
     <div style={{ minHeight: 45, position: 'relative', zIndex: 1 }}>
-      <div ref={box} />
+      {/* White panel: PayPal's black card button, card form and small print are made for light backgrounds */}
+      <div ref={box} style={{ background: '#fff', borderRadius: 14, padding: state === 'ready' ? '14px 12px 8px' : 0, colorScheme: 'light' }} />
       {state === 'loading' && <p style={note}>Loading PayPal...</p>}
       {state === 'failed' && (
         <p style={note} role="alert">
