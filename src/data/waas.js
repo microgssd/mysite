@@ -16,7 +16,7 @@ export const WAAS_CURRENCIES = {
 // here, change it in PayPal too.
 export const PAYPAL_CLIENT_ID = 'BAAT9u40060wiKuZrNxzXTCdMa-ryCeaGbFpH8CcZMQdycqcN88gagNKXFe1TcNv0IUhg4lCv-h1CoqMkk';
 
-// Plans with a paypalPlanId get a PayPal button. Plans without one go to the contact page.
+// Plans with a paypalPlanId get a PayPal button. paypalColor is 'gold' unless set. Plans without one go to the contact page.
 export const WAAS_PLANS = [
   {
     id: 'basic-run', name: 'Basic · Running', tag: 'KEEP IT LIVE', col: '#00C9FF',
@@ -26,7 +26,7 @@ export const WAAS_PLANS = [
   },
   {
     id: 'basic-maint', name: 'Basic · Maintenance', tag: 'KEEP IT HEALTHY', col: '#4FFFB0',
-    price: 69.99, paypalPlanId: 'P-4RV80463FP6689640NMVWRVI',
+    price: 59.99, paypalPlanId: 'P-17A66499FF764803JNMVYK4Y', paypalColor: 'blue',
     blurb: 'Maintenance only -- updates, fixes and edits for a site you host yourself.',
     features: ['Content & text updates','Bug fixes & broken-link repair','Dependency & security updates','Monthly performance check','Plugin / package upgrades','Small design tweaks','Monthly health report','Email support'],
   },
