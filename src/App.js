@@ -13,22 +13,31 @@ import BlogPage from './pages/BlogPage';
 import BlogDetailPage from './pages/BlogDetailPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import { SERVICES, BLOG_POSTS } from './data/index.js';
 import './index.css';
+
+// ---- URL <-> page name ----
+const PAGES = ['services', 'portfolio', 'waas', 'pricing', 'blog', 'about', 'contact'];
+
+function pageToPath(p) {
+  if (p.startsWith('service_')) return `/services/${p.replace('service_', '')}`;
+  if (p.startsWith('blog_')) return `/blog/${p.replace('blog_', '')}`;
+  return PAGES.includes(p) ? `/${p}` : '/';
+}
+
+function pathToPage(path) {
+  const [section, id] = path.split('/').filter(Boolean);
+  if (section === 'services' && id) return SERVICES.some((s) => s.id === id) ? `service_${id}` : 'services';
+  if (section === 'blog' && id) return /^\d+$/.test(id) && BLOG_POSTS[Number(id)] ? `blog_${Number(id)}` : 'blog';
+  return PAGES.includes(section) ? section : 'home';
+}
 
 // Only show loading screen once per browser session
 const LOADING_KEY = 'aquron_loaded';
 
 export default function App() {
-  // On refresh / hard reload (not just tab switch), always show home
-  // We detect first render — state always starts at 'home'
-  // Remember the current page across refresh (but not across new tabs/sessions)
-  const [page, setPage] = useState(() => {
-    try {
-      return sessionStorage.getItem('aquron_page') || 'home';
-    } catch {
-      return 'home';
-    }
-  });
+  // The URL decides which page is shown, so refresh and shared links work
+  const [page, setPage] = useState(() => pathToPage(window.location.pathname));
 
   // Loading screen: show once per session
   const [loading, setLoading] = useState(() => {
@@ -45,18 +54,15 @@ export default function App() {
   }, []);
 
   const go = useCallback((p) => {
+    const path = pageToPath(p);
+    if (path !== window.location.pathname) window.history.pushState(null, '', path);
     setPage(p);
-    try { sessionStorage.setItem('aquron_page', p); } catch {}
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Prevent browser back/forward from navigating away — always stay on SPA
+  // Browser back / forward: show the page that matches the URL
   useEffect(() => {
-    const onPopState = () => {
-      window.history.pushState(null, '', window.location.href);
-      // Stay on current page — don't force home on back button
-    };
-    window.history.pushState(null, '', window.location.href);
+    const onPopState = () => setPage(pathToPage(window.location.pathname));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
