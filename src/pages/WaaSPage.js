@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Reveal } from '../components/index.js';
-import { WAAS_CURRENCIES, WAAS_PLANS, WAAS_PAYMENT_PROVIDER, formatWaaSPrice } from '../data/waas.js';
+import PayPalSubscribe from '../components/PayPalSubscribe.js';
+import { WAAS_CURRENCIES, WAAS_PLANS, formatWaaSPrice } from '../data/waas.js';
 
 const ORB = 'Orbitron,monospace';
 
@@ -9,7 +10,7 @@ function Corner({ col, style }) {
   return <div style={{ position: 'absolute', width: 12, height: 12, ...style, borderColor: col }} />;
 }
 
-function PlanCard({ plan, cur, delay, onSubscribe }) {
+function PlanCard({ plan, cur, delay, onContact, onSuccess }) {
   const col = plan.col;
   return (
     <motion.div
@@ -41,6 +42,7 @@ function PlanCard({ plan, cur, delay, onSubscribe }) {
           <span style={{ fontFamily: ORB, fontSize: 'clamp(24px,3vw,30px)', fontWeight: 900, color: col }}>{formatWaaSPrice(plan, cur)}</span>
           <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>/ month</span>
         </div>
+        {cur !== 'USD' && <div style={{ fontFamily: 'Rajdhani,sans-serif', fontSize: 14, color: 'rgba(255,255,255,0.65)', marginTop: 4 }}>Billed as ${plan.price} USD</div>}
         <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 13, lineHeight: 1.5, marginTop: 10, minHeight: 58 }}>{plan.blurb}</p>
       </div>
 
@@ -55,27 +57,42 @@ function PlanCard({ plan, cur, delay, onSubscribe }) {
       </ul>
 
       <div style={{ padding: '0 22px 22px' }}>
-        <motion.button
-          onClick={() => onSubscribe(plan)}
-          whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-          style={{ width: '100%', padding: '12px 0', borderRadius: 8, cursor: 'pointer', fontFamily: ORB, fontSize: 11, letterSpacing: 1.5, fontWeight: 800,
-            border: `1px solid ${col}`, background: plan.popular ? col : 'transparent', color: plan.popular ? '#000' : col }}>
-          {WAAS_PAYMENT_PROVIDER ? 'SUBSCRIBE' : 'GET STARTED'}
-        </motion.button>
+        {plan.paypalPlanId ? <PayPalSubscribe plan={plan} onSuccess={onSuccess} /> : (
+          <motion.button
+            onClick={() => onContact(plan)}
+            whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+            style={{ width: '100%', padding: '12px 0', borderRadius: 8, cursor: 'pointer', fontFamily: ORB, fontSize: 11, letterSpacing: 1.5, fontWeight: 800,
+              border: `1px solid ${col}`, background: plan.popular ? col : 'transparent', color: plan.popular ? '#000' : col }}>
+            GET STARTED
+          </motion.button>
+        )}
       </div>
     </motion.div>
+  );
+}
+
+function Subscribed({ plan, id }) {
+  const ref = useRef(null);
+  useEffect(() => { ref.current.focus(); ref.current.scrollIntoView({ block: 'center' }); }, []);
+  const mail = `mailto:work2sayan@gmail.com?subject=${encodeURIComponent(`WaaS ${plan.name} subscription ${id}`)}&body=${encodeURIComponent(`Plan: ${plan.name}\nSubscription ID: ${id}\n\nMy website address: \nMy phone number: `)}`;
+  return (
+    <div ref={ref} tabIndex={-1} role="status" style={{ outline: 'none', maxWidth: 640, margin: '0 auto 36px', padding: 'clamp(20px,4vw,32px)', borderRadius: 12, border: '1px solid #4FFFB0', background: 'rgba(4,20,24,0.98)', textAlign: 'center', fontFamily: 'Rajdhani,sans-serif', fontSize: 17, color: 'rgba(255,255,255,0.8)', lineHeight: 1.5 }}>
+      <h2 style={{ fontFamily: ORB, fontSize: 'clamp(18px,3vw,24px)', color: '#4FFFB0', marginBottom: 10 }}>You're subscribed</h2>
+      <p>{plan.name}, ${plan.price} USD a month. Your subscription ID is <b style={{ color: '#fff', overflowWrap: 'anywhere' }}>{id}</b>.</p>
+      <p style={{ margin: '10px 0 18px' }}>Next, send us your website address so we can set you up.</p>
+      <a href={mail} className="btn-gold" style={{ display: 'inline-block', fontFamily: ORB, fontSize: 12, letterSpacing: 1, padding: '13px 26px', textDecoration: 'none' }}>EMAIL MY WEBSITE DETAILS</a>
+    </div>
   );
 }
 
 export default function WaaSPage({ go }) {
   const [cur, setCur] = useState('USD');
 
-  // Payment hook: when Razorpay or Stripe is chosen, replace this with the checkout call.
-  const onSubscribe = (plan) => {
-    if (WAAS_PAYMENT_PROVIDER === 'razorpay' || WAAS_PAYMENT_PROVIDER === 'stripe') return;
-    try { sessionStorage.setItem('aquron_waas_plan', plan.name); } catch (e) { /* ignore */ }
-    go('contact');
-  };
+  const [sub, setSub] = useState(null);
+
+  // Plans without a PayPal plan ID (Social Media for now) go to the contact page
+  const onContact = () => go('contact');
+  const onSuccess = (plan, id) => setSub({ plan, id });
 
   return (
     <div style={{ paddingTop: 110, paddingBottom: 80 }}>
@@ -104,9 +121,11 @@ export default function WaaSPage({ go }) {
           ))}
         </div>
 
+        {sub && <Subscribed key={`${sub.plan.id}-${sub.id}`} plan={sub.plan} id={sub.id} />}
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(250px,1fr))', gap: 20, alignItems: 'stretch' }}>
           {WAAS_PLANS.map((p, i) => (
-            <PlanCard key={p.id} plan={p} cur={cur} delay={i * 0.08} onSubscribe={onSubscribe} />
+            <PlanCard key={p.id} plan={p} cur={cur} delay={i * 0.08} onContact={onContact} onSuccess={onSuccess} />
           ))}
         </div>
 
@@ -114,11 +133,11 @@ export default function WaaSPage({ go }) {
           <div style={{ marginTop: 40, padding: 'clamp(18px,3vw,28px)', borderRadius: 12, border: '1px solid rgba(0,201,255,0.15)', background: 'rgba(0,201,255,0.04)' }}>
             <div style={{ fontFamily: ORB, fontSize: 11, letterSpacing: 2, color: '#00C9FF', marginBottom: 12 }}>THE FINE PRINT</div>
             <ul style={{ margin: 0, paddingLeft: 18, color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 1.8 }}>
-              <li>All plans bill monthly and can be cancelled any time.</li>
+              <li>PayPal plans bill monthly and can be cancelled any time from your PayPal account.</li>
               <li>Premium (running + maintenance) costs less than buying both Basic plans separately.</li>
               <li>Social Media plan covers creation, posting and ad management; ad spend is paid directly to each platform.</li>
-              <li>CAD, GBP and INR prices are fixed; AUD, NZD and AED are converted from USD at approximate rates.</li>
-              <li>Secure online payment is coming soon -- for now, pick a plan and we will set you up directly.</li>
+              <li>PayPal charges in US dollars. Prices in other currencies are approximate.</li>
+              <li>Basic and Premium are paid securely through PayPal. For Social Media, contact us and we will set you up directly.</li>
             </ul>
           </div>
         </Reveal>
