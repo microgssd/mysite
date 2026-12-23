@@ -48,7 +48,7 @@ export default function ServicesPage({ go }) {
               <div>
                 <div style={{ fontFamily:'Orbitron,monospace', fontSize:10, letterSpacing:3, color:'#FFD700', marginBottom:6 }}>{'// NEW'}</div>
                 <h3 style={{ fontFamily:'Orbitron,monospace', fontSize:'clamp(15px,2vw,19px)', color:'#e0f0ff', marginBottom:4 }}>Website-as-a-Service (WaaS)</h3>
-                <p style={{ color:'rgba(255,255,255,0.5)', fontSize:13 }}>Hosting, maintenance and social media growth from $69.99/mo.</p>
+                <p style={{ color:'rgba(255,255,255,0.5)', fontSize:13 }}>Hosting, maintenance and social media growth from $59.99/mo.</p>
               </div>
               <span style={{ fontFamily:'Orbitron,monospace', fontSize:11, letterSpacing:1.5, color:'#FFD700' }}>VIEW PLANS ▸</span>
             </div>
